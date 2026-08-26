@@ -1,0 +1,370 @@
+@font-face {
+  font-family: "Zalando Sans";
+  src: url("./fonts/ZalandoSans-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMono-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --art-w: 60vw;
+  --art-h: 60vh;
+  --gap: var(--space-4);
+  --feather: clamp(28px, 4.5vw, 72px);
+  --ink: 30, 40, 50;
+  --paper: 239, 238, 233;
+  color-scheme: light;
+  font-family: "Geist Mono", ui-monospace, monospace;
+}
+
+html,
+body {
+  min-width: 100%;
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+.icon-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+#grain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.19;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.app-shell {
+  width: 100%;
+}
+
+.piece {
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+
+.piece {
+  position: relative;
+}
+
+.art-frame {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: var(--art-w);
+  height: var(--art-h);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  isolation: isolate;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  mask-mode: alpha;
+}
+
+#map,
+#nyc-map,
+#chicago-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.82) contrast(0.94) brightness(1.04);
+}
+
+.city-context {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% - var(--art-h) / 2 - 16px);
+  left: calc(50% - var(--art-w) / 2 + var(--gap));
+  color: rgba(var(--ink), 0.5);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 16px;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+
+.city-context a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.city-context a:hover,
+.city-context a:focus-visible {
+  color: rgba(var(--ink), 0.82);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.caption {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% + var(--art-h) / 2);
+  left: calc(50% - var(--art-w) / 2 + var(--gap));
+  width: var(--art-w);
+  transform: none;
+  text-align: left;
+}
+
+.zoom-controls {
+  position: absolute;
+  z-index: 4;
+  top: var(--space-1);
+  right: calc(var(--gap) * 2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: rgba(var(--ink), 0.5);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 16px;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+
+.zoom-controls button {
+  min-width: 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  line-height: inherit;
+}
+
+.zoom-controls button:hover,
+.zoom-controls button:focus-visible {
+  color: rgba(var(--ink), 0.92);
+}
+
+.title {
+  color: rgba(var(--ink), 0.86);
+  font-family: "Zalando Sans", ui-sans-serif, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  max-width: 90ch;
+  margin-top: var(--space-1);
+  color: rgba(var(--ink), 0.5);
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 16px;
+  letter-spacing: 0.055em;
+  text-align: left;
+}
+
+.subtitle-line {
+  display: inline;
+  width: auto;
+  margin: 0;
+  text-align: left;
+}
+
+.credit-line {
+  display: inline;
+}
+
+.source-credit,
+.map-credit {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.source-credit a {
+  color: inherit;
+  text-decoration-color: rgba(var(--ink), 0.32);
+  text-underline-offset: 3px;
+}
+
+.source-credit a:hover,
+.source-credit a:focus-visible {
+  color: rgba(var(--ink), 0.82);
+  text-decoration-color: currentColor;
+}
+
+.sound {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% - var(--art-h) / 2 - 32px);
+  left: calc(50% + var(--art-w) / 2 - var(--gap) - 24px);
+  display: grid;
+  width: 16px;
+  height: 16px;
+  padding: var(--space-2);
+  place-items: center;
+  box-sizing: content-box;
+  border: none;
+  background: none;
+  color: rgba(var(--ink), 0.5);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.sound:hover,
+.sound:focus-visible {
+  color: rgba(var(--ink), 0.95);
+}
+
+.sound svg {
+  grid-area: 1 / 1;
+  display: block;
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+.sound .icon-off,
+.sound[aria-pressed="false"] .icon-on {
+  display: none;
+}
+
+.sound[aria-pressed="false"] .icon-off {
+  display: block;
+}
+
+.sound::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: var(--space-2);
+  bottom: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid rgba(var(--ink), 0.05);
+  border-radius: 2px;
+  opacity: 0;
+  background: rgba(255, 252, 252, 0.5);
+  color: rgba(var(--ink), 0.85);
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 300;
+  line-height: 12px;
+  letter-spacing: 0.16em;
+  transition: opacity 0.2s ease;
+}
+
+.sound:hover::after,
+.sound:focus-visible::after {
+  opacity: 1;
+}
+
+.error-card {
+  margin-top: var(--space-2);
+  color: #9d3027;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.error-card strong {
+  margin-right: var(--space-2);
+  font-family: "Zalando Sans", ui-sans-serif, sans-serif;
+  font-weight: 550;
+}
+
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-group {
+  display: none !important;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --art-w: 90vw;
+    --art-h: 60vh;
+    --feather: 28px;
+  }
+
+  .title {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .subtitle {
+    font-size: 9px;
+    line-height: 14px;
+  }
+
+  .sound {
+    top: calc(50% - var(--art-h) / 2 - 26px);
+    left: calc(50% + var(--art-w) / 2 - var(--gap) - 18px);
+    width: 12px;
+    height: 12px;
+    padding: 6px;
+  }
+
+  .sound svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .source-credit,
+  .map-credit {
+    display: block;
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .zoom-controls {
+    position: static;
+    margin-top: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

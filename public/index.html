@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Motion replays of rail transit moving through San Francisco, New York City, and Chicago.">
+    <title>transit maps around the world</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://server.arcgisonline.com">
+    <link rel="preload" href="./fonts/ZalandoSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.0.0/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <svg class="icon-defs" aria-hidden="true">
+      <defs>
+        <symbol id="icon-sound-on" viewBox="0 0 24 24">
+          <path d="M11 22H9V20H7V18H9V6H7V4H9V2H11V22ZM19 22H13V20H19V22ZM21 20H19V18H21V20ZM7 18H5V16H7V18ZM17 18H13V16H17V18ZM23 18H21V6H23V18ZM5 10H3V14H5V16H1V8H5V10ZM19 16H17V8H19V16ZM15 14H13V10H15V14ZM7 8H5V6H7V8ZM17 8H13V6H17V8ZM21 6H19V4H21V6ZM19 4H13V2H19V4Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="icon-sound-off" viewBox="0 0 24 24">
+          <rect x="2" y="1" width="2" height="2" fill="currentColor"/>
+          <rect x="4" y="3" width="2" height="2" fill="currentColor"/>
+          <rect x="6" y="5" width="2" height="2" fill="currentColor"/>
+          <rect x="8" y="7" width="2" height="2" fill="currentColor"/>
+          <rect x="10" y="9" width="2" height="2" fill="currentColor"/>
+          <rect x="12" y="11" width="2" height="2" fill="currentColor"/>
+          <rect x="14" y="13" width="2" height="2" fill="currentColor"/>
+          <rect x="16" y="15" width="2" height="2" fill="currentColor"/>
+          <rect x="18" y="17" width="2" height="2" fill="currentColor"/>
+          <rect x="20" y="19" width="2" height="2" fill="currentColor"/>
+          <path d="M17 22H15V20H13V18H15V6H13V4H15V2H17V22ZM13 18H11V16H13V18ZM11 8V10H9V14H11V16H7V8H11ZM13 8H11V6H13V8Z" fill="currentColor"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="grain" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <section class="piece" aria-labelledby="piece-title">
+        <p class="city-context" aria-live="polite">
+          <time id="city-date">August 25</time>
+          <span aria-hidden="true"> · </span>
+          <a id="city-weather" href="https://open-meteo.com/" target="_blank" rel="noreferrer" title="Weather data by Open-Meteo">Loading Weather…</a>
+        </p>
+
+        <button class="sound" type="button" data-tip="sound on" aria-label="sound on" aria-pressed="true">
+          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound-on"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound-off"/></svg>
+        </button>
+
+        <div class="art-frame">
+          <div id="map" aria-label="map of live Muni rail vehicle locations"></div>
+        </div>
+
+        <div class="caption">
+          <h1 class="title" id="piece-title">muni rail in san francisco</h1>
+          <p class="subtitle">
+            <span class="subtitle-line" id="freshness-text">Positions recorded 1:45:44 PM. Next check in 75 seconds.</span>
+            <span class="subtitle-line credit-line">
+              <span class="source-credit">Transit Data by <a href="https://511.org/open-data" target="_blank" rel="noreferrer">511 SF Bay</a>.</span>
+              <span class="map-credit">Map Imagery © Esri.</span>
+            </span>
+          </p>
+          <div class="zoom-controls" aria-label="San Francisco map zoom controls">
+            <span>zoom</span>
+            <button id="sf-zoom-in" type="button" aria-label="zoom in">+</button>
+            <span aria-hidden="true">/</span>
+            <button id="sf-zoom-out" type="button" aria-label="zoom out">−</button>
+          </div>
+          <div id="error-card" class="error-card" role="alert" hidden>
+            <strong>We lost the signal.</strong>
+            <span id="error-message">Try refreshing in a moment.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="piece nyc-piece" aria-labelledby="nyc-piece-title">
+        <p class="city-context" aria-live="polite">
+          <time id="nyc-city-date">August 25</time>
+          <span aria-hidden="true"> · </span>
+          <a id="nyc-city-weather" href="https://open-meteo.com/" target="_blank" rel="noreferrer" title="Weather data by Open-Meteo">Loading Weather…</a>
+        </p>
+
+        <button class="sound nyc-sound" type="button" data-tip="sound on" aria-label="sound on" aria-pressed="true">
+          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound-on"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound-off"/></svg>
+        </button>
+
+        <div class="art-frame" id="nyc-art-frame">
+          <div id="nyc-map" aria-label="map of estimated New York City subway train locations"></div>
+        </div>
+
+        <div class="caption">
+          <h1 class="title" id="nyc-piece-title">subway in new york city</h1>
+          <p class="subtitle">
+            <span class="subtitle-line" id="nyc-freshness-text">Latest estimated positions shown · preparing the 2-minute motion buffer…</span>
+            <span class="subtitle-line credit-line">
+              <span class="source-credit">Transit Data by <a href="https://www.mta.info/developers" target="_blank" rel="noreferrer">Metropolitan Transportation Authority</a>.</span>
+              <span class="map-credit">Map Imagery © Esri.</span>
+            </span>
+          </p>
+          <div class="zoom-controls" aria-label="New York City map zoom controls">
+            <span>zoom</span>
+            <button id="nyc-zoom-in" type="button" aria-label="zoom in">+</button>
+            <span aria-hidden="true">/</span>
+            <button id="nyc-zoom-out" type="button" aria-label="zoom out">−</button>
+          </div>
+          <div id="nyc-error-card" class="error-card" role="alert" hidden>
+            <strong>We lost the signal.</strong>
+            <span id="nyc-error-message">Try refreshing in a moment.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="piece chicago-piece" aria-labelledby="chicago-piece-title">
+        <p class="city-context" aria-live="polite">
+          <time id="chicago-city-date">August 25</time>
+          <span aria-hidden="true"> · </span>
+          <a id="chicago-city-weather" href="https://open-meteo.com/" target="_blank" rel="noreferrer" title="Weather data by Open-Meteo">Loading Weather…</a>
+        </p>
+
+        <button class="sound chicago-sound" type="button" data-tip="sound on" aria-label="sound on" aria-pressed="true">
+          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound-on"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sound-off"/></svg>
+        </button>
+
+        <div class="art-frame" id="chicago-art-frame">
+          <div id="chicago-map" aria-label="map of live Chicago L train locations"></div>
+        </div>
+
+        <div class="caption">
+          <h1 class="title" id="chicago-piece-title">the ‘L’ in chicago</h1>
+          <p class="subtitle">
+            <span class="subtitle-line" id="chicago-freshness-text">Latest positions shown · preparing the 2-minute motion buffer…</span>
+            <span class="subtitle-line credit-line">
+              <span class="source-credit">Transit Data by <a href="https://www.transitchicago.com/developers/traintracker/" target="_blank" rel="noreferrer">Chicago Transit Authority</a>.</span>
+              <span class="map-credit">Map Imagery © Esri.</span>
+            </span>
+          </p>
+          <div class="zoom-controls" aria-label="Chicago map zoom controls">
+            <span>zoom</span>
+            <button id="chicago-zoom-in" type="button" aria-label="zoom in">+</button>
+            <span aria-hidden="true">/</span>
+            <button id="chicago-zoom-out" type="button" aria-label="zoom out">−</button>
+          </div>
+          <div id="chicago-error-card" class="error-card" role="alert" hidden>
+            <strong>We lost the signal.</strong>
+            <span id="chicago-error-message">Try refreshing in a moment.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./runtime-config.js"></script>
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./nyc.js"></script>
+    <script type="module" src="./chicago.js"></script>
+  </body>
+</html>

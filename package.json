@@ -1,0 +1,19 @@
+{
+  "name": "muni-live-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motion replays of rail transit in San Francisco, New York City, and Chicago.",
+  "scripts": {
+    "build:pages": "node scripts/capture-pages-replay.js",
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.0",
+    "csv-parse": "^7.0.2",
+    "gtfs-realtime-bindings": "^1.1.1"
+  }
+}
